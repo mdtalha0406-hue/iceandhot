@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Check,
   Download,
@@ -74,6 +74,11 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   const [form, setForm] = useState<ShopSettings>(settings);
   const [certsText, setCertsText] = useState(settings.certifications.join(', '));
   const [savedBanner, setSavedBanner] = useState('');
+
+  useEffect(() => {
+    setForm(settings);
+    setCertsText(settings.certifications.join(', '));
+  }, [settings]);
   const [imgMsg, setImgMsg] = useState('');
   const [printerMsg, setPrinterMsg] = useState('');
   const [connectedPrinter, setConnectedPrinter] = useState<string | null>(
@@ -125,6 +130,20 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
       setImgMsg(err instanceof Error ? err.message : 'Failed to upload image.');
     }
     e.target.value = '';
+  };
+
+  const handleRemoveImage = (key: keyof WebsiteImages) => {
+    const next: ShopSettings = {
+      ...form,
+      websiteImages: {
+        ...form.websiteImages,
+        [key]: '',
+      },
+    };
+    setForm(next);
+    onSaveSettings(next);
+    setImgMsg(`Removed ${key} photo.`);
+    setTimeout(() => setImgMsg(''), 2500);
   };
 
   const handleResetImage = (key: keyof WebsiteImages) => {
@@ -597,12 +616,19 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               key={slot.key}
               className="border border-[#E5DDD0] rounded-xl overflow-hidden bg-[#FAF7F1] flex flex-col"
             >
-              <div className="aspect-[16/10] bg-[#F0EAE0] overflow-hidden">
-                <img
-                  src={form.websiteImages[slot.key] || ''}
-                  alt={slot.label}
-                  className="w-full h-full object-cover"
-                />
+              <div className="aspect-[16/10] bg-[#F0EAE0] overflow-hidden flex items-center justify-center">
+                {form.websiteImages[slot.key] ? (
+                  <img
+                    src={form.websiteImages[slot.key]}
+                    alt={slot.label}
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <span className="text-xs font-medium text-[#6B6258] flex items-center gap-1.5">
+                    <ImageIcon className="w-4 h-4 opacity-60" />
+                    No photo
+                  </span>
+                )}
               </div>
               <div className="p-3.5 flex-1 flex flex-col justify-between gap-2.5">
                 <div>
@@ -611,7 +637,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 </div>
                 <div className="flex items-center gap-2">
                   <label className="flex-1 py-1.5 px-3 rounded-lg bg-[#0B2E8A] hover:bg-[#072063] text-white text-[11px] font-semibold text-center cursor-pointer transition-colors">
-                    Replace Photo
+                    {form.websiteImages[slot.key] ? 'Replace Photo' : 'Upload Photo'}
                     <input
                       type="file"
                       accept="image/*"
@@ -619,6 +645,17 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                       className="hidden"
                     />
                   </label>
+                  {form.websiteImages[slot.key] && (
+                    <button
+                      type="button"
+                      title="Remove photo"
+                      aria-label={`Remove ${slot.label}`}
+                      onClick={() => handleRemoveImage(slot.key)}
+                      className="p-1.5 rounded-lg border border-[#E5DDD0] text-[#5C544B] hover:text-[#0B2E8A] hover:bg-[#EEF2FB] cursor-pointer"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  )}
                   <button
                     type="button"
                     title="Reset to default photo"

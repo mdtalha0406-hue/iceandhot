@@ -10,7 +10,7 @@ import {
 } from '../data/seedData';
 
 const DB_NAME = 'ice_and_hot_pos_db';
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 const SETTINGS_KEY = 'icehot_settings_v1';
 const AUTH_KEY = 'icehot_auth_v1';
 const SEEDED_KEY = 'icehot_seeded_v1';
@@ -22,6 +22,7 @@ const STORES = {
   bills: 'bills',
   expenses: 'expenses',
   preorders: 'preorders',
+  settings: 'settings',
 } as const;
 
 type StoreName = (typeof STORES)[keyof typeof STORES];
@@ -49,6 +50,9 @@ function openDB(): Promise<IDBDatabase> {
       }
       if (!db.objectStoreNames.contains(STORES.preorders)) {
         db.createObjectStore(STORES.preorders, { keyPath: 'id' });
+      }
+      if (!db.objectStoreNames.contains(STORES.settings)) {
+        db.createObjectStore(STORES.settings, { keyPath: 'id' });
       }
     };
     req.onsuccess = () => resolve(req.result);
@@ -153,8 +157,14 @@ export function loadSettings(): ShopSettings {
       websiteImages: {
         ...DEFAULT_SETTINGS.websiteImages,
         ...(parsed.websiteImages || {}),
-        momos: parsed.websiteImages?.momos || DEFAULT_SETTINGS.websiteImages.momos,
-        menuCard: parsed.websiteImages?.menuCard || DEFAULT_SETTINGS.websiteImages.menuCard,
+        momos:
+          typeof parsed.websiteImages?.momos === 'string'
+            ? parsed.websiteImages.momos
+            : DEFAULT_SETTINGS.websiteImages.momos,
+        menuCard:
+          typeof parsed.websiteImages?.menuCard === 'string'
+            ? parsed.websiteImages.menuCard
+            : DEFAULT_SETTINGS.websiteImages.menuCard,
       },
       certifications: Array.isArray(parsed.certifications)
         ? parsed.certifications
@@ -165,8 +175,45 @@ export function loadSettings(): ShopSettings {
   }
 }
 
+export function normalizeSettings(raw: Partial<ShopSettings>): ShopSettings {
+  return {
+    ...DEFAULT_SETTINGS,
+    ...raw,
+    announcementBanner:
+      typeof raw.announcementBanner === 'string'
+        ? raw.announcementBanner
+        : DEFAULT_SETTINGS.announcementBanner,
+    parcelChargeAmount:
+      typeof raw.parcelChargeAmount === 'number'
+        ? raw.parcelChargeAmount
+        : DEFAULT_SETTINGS.parcelChargeAmount,
+    websiteImages: {
+      ...DEFAULT_SETTINGS.websiteImages,
+      ...(raw.websiteImages || {}),
+      momos:
+        typeof raw.websiteImages?.momos === 'string'
+          ? raw.websiteImages.momos
+          : DEFAULT_SETTINGS.websiteImages.momos,
+      menuCard:
+        typeof raw.websiteImages?.menuCard === 'string'
+          ? raw.websiteImages.menuCard
+          : DEFAULT_SETTINGS.websiteImages.menuCard,
+    },
+    certifications: Array.isArray(raw.certifications)
+      ? raw.certifications
+      : DEFAULT_SETTINGS.certifications,
+  };
+}
+
 export function saveSettings(settings: ShopSettings): void {
-  localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+  try {
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+  } catch {
+    // localStorage 5MB quota exceeded when many uploaded photos are stored; IndexedDB holds the full copy
+  }
+  void putInStore(STORES.settings, { id: 'shop_settings', data: settings }).catch(() => {
+    // ignore IndexedDB errors
+  });
 }
 
 export function loadAuthConfig(): AdminAuthConfig {
@@ -213,7 +260,19 @@ export interface HydratedData {
 }
 
 export async function initializeDatabase(): Promise<HydratedData> {
-  const settings = loadSettings();
+  const localSettings = loadSettings();
+  let settings = localSettings;
+  try {
+    const idbSettingsRows = await getAllFromStore<{ id: string; data: Partial<ShopSettings> }>(
+      STORES.settings
+    );
+    const idbRow = idbSettingsRows.find((r) => r.id === 'shop_settings');
+    if (idbRow?.data) {
+      settings = normalizeSettings(idbRow.data);
+    }
+  } catch {
+    // Fallback to localStorage settings
+  }
   const auth = loadAuthConfig();
 
   const alreadySeeded = (() => {

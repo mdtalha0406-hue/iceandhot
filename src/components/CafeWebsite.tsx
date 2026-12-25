@@ -202,7 +202,7 @@ export const CafeWebsite: React.FC<CafeWebsiteProps> = ({
     {
       category: 'Momos',
       label: 'Momos',
-      image: settings.websiteImages.momos || settings.websiteImages.catering,
+      image: settings.websiteImages.momos ?? settings.websiteImages.catering,
     },
     {
       category: 'Fresh Juices',
@@ -285,7 +285,7 @@ export const CafeWebsite: React.FC<CafeWebsiteProps> = ({
   const fullAddress = buildFullAddress(settings);
   const directionsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(fullAddress)}`;
   const parcelFee = settings.parcelChargeAmount ?? 5;
-  const menuCardSrc = settings.websiteImages.menuCard || IMG_MENU_CARD;
+  const menuCardSrc = settings.websiteImages.menuCard ?? IMG_MENU_CARD;
   const phoneHref = `tel:${settings.phone.replace(/\s+/g, '')}`;
 
   const bannerText = (
@@ -392,12 +392,14 @@ export const CafeWebsite: React.FC<CafeWebsiteProps> = ({
         {/* Editorial Full-Width Hero Banner */}
         <section className="relative bg-[#0E1833] overflow-hidden">
           <div className="relative min-h-[420px] sm:min-h-[470px] lg:min-h-[500px] flex items-center">
-            <img
-              src={settings.websiteImages.hero}
-              alt="Ice & Hot fresh juices, sandwiches, and snacks served at the counter"
-              referrerPolicy="no-referrer"
-              className="absolute inset-0 w-full h-full object-cover object-center"
-            />
+            {settings.websiteImages.hero && (
+              <img
+                src={settings.websiteImages.hero}
+                alt="Ice & Hot fresh juices, sandwiches, and snacks served at the counter"
+                referrerPolicy="no-referrer"
+                className="absolute inset-0 w-full h-full object-cover object-center"
+              />
+            )}
             <div
               aria-hidden="true"
               className="absolute inset-0 bg-gradient-to-r from-[#0B1224]/78 via-[#0B1224]/68 to-[#0B1224]/82 lg:from-[#0B1224]/20 lg:via-[#0B1224]/60 lg:to-[#0B1224]/88"
@@ -475,12 +477,14 @@ export const CafeWebsite: React.FC<CafeWebsiteProps> = ({
                   onClick={() => handleCategoryJump(tile.category)}
                   className="group relative aspect-square w-full overflow-hidden bg-[#1D2433] text-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B2E8A]"
                 >
-                  <img
-                    src={tile.image}
-                    alt={tile.label}
-                    referrerPolicy="no-referrer"
-                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                  />
+                  {tile.image && (
+                    <img
+                      src={tile.image}
+                      alt={tile.label}
+                      referrerPolicy="no-referrer"
+                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    />
+                  )}
                   <div
                     aria-hidden="true"
                     className="absolute inset-0 bg-black/44 group-hover:bg-black/54 transition-colors"
@@ -627,12 +631,14 @@ export const CafeWebsite: React.FC<CafeWebsiteProps> = ({
         >
           <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2">
             <div className="relative min-h-[280px] lg:min-h-[520px] bg-[#1D2433]">
-              <img
-                src={settings.websiteImages.catering}
-                alt="Ice & Hot event catering platters with sandwiches and fresh juices"
-                referrerPolicy="no-referrer"
-                className="w-full h-full object-cover"
-              />
+              {settings.websiteImages.catering && (
+                <img
+                  src={settings.websiteImages.catering}
+                  alt="Ice & Hot event catering platters with sandwiches and fresh juices"
+                  referrerPolicy="no-referrer"
+                  className="w-full h-full object-cover"
+                />
+              )}
             </div>
 
             <div className="px-5 sm:px-10 lg:px-12 py-10 lg:py-12 flex flex-col justify-center">
@@ -1123,11 +1129,17 @@ export const CafeWebsite: React.FC<CafeWebsiteProps> = ({
               </button>
             </div>
             <div className="p-3 bg-[#F8F4EC] max-h-[82vh] overflow-auto flex justify-center">
-              <img
-                src={menuCardSrc}
-                alt="Ice & Hot complete menu card"
-                className="w-full h-auto"
-              />
+              {menuCardSrc ? (
+                <img
+                  src={menuCardSrc}
+                  alt="Ice & Hot complete menu card"
+                  className="w-full h-auto"
+                />
+              ) : (
+                <p className="py-16 text-sm text-[#5C544B]">
+                  Menu card photo has been removed. Upload a new one in Admin Settings.
+                </p>
+              )}
             </div>
           </div>
         </div>
