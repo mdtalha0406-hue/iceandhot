@@ -402,7 +402,7 @@ export const CafeWebsite: React.FC<CafeWebsiteProps> = ({
             )}
             <div
               aria-hidden="true"
-              className="absolute inset-0 bg-gradient-to-r from-[#0B1224]/78 via-[#0B1224]/68 to-[#0B1224]/82 lg:from-[#0B1224]/20 lg:via-[#0B1224]/60 lg:to-[#0B1224]/88"
+              className="absolute inset-0 bg-gradient-to-r from-[#0B1224]/30 via-[#0B1224]/50 to-[#0B1224]/80 lg:from-transparent lg:via-[#0B1224]/30 lg:to-[#0B1224]/82"
             />
 
             <div className="relative z-10 w-full max-w-7xl mx-auto px-5 sm:px-8 py-12 sm:py-16 flex justify-start lg:justify-end">
@@ -630,13 +630,13 @@ export const CafeWebsite: React.FC<CafeWebsiteProps> = ({
           className="bg-[#F8F4EC] border-y border-[#E5DDD0] scroll-mt-[72px]"
         >
           <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2">
-            <div className="relative min-h-[280px] lg:min-h-[520px] bg-[#1D2433]">
+            <div className="relative aspect-square lg:aspect-auto lg:min-h-[520px] bg-[#24160E]">
               {settings.websiteImages.catering && (
                 <img
                   src={settings.websiteImages.catering}
                   alt="Ice & Hot event catering platters with sandwiches and fresh juices"
                   referrerPolicy="no-referrer"
-                  className="w-full h-full object-cover"
+                  className="w-full h-full object-cover object-center"
                 />
               )}
             </div>

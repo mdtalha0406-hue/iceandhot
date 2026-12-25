@@ -1,16 +1,17 @@
 import type { AdminAuthConfig, Bill, Expense, MenuItem, PreOrder, ShopSettings } from '../types';
 import { formatDateKey, hashSimple } from '../utils/billingMath';
 
-export const IMG_HERO = '/src/assets/images/hero_cafe_counter_1798040063337.jpg';
-export const IMG_COFFEE = '/src/assets/images/coffee_iced_latte_1798040062325.jpg';
-export const IMG_MILKSHAKE = '/src/assets/images/milkshake_berry_choco_1798040061782.jpg';
-export const IMG_JUICE = '/src/assets/images/fresh_juice_trio_1798040064423.jpg';
-export const IMG_SNACK = '/src/assets/images/healthy_snacks_platter_1798040065378.jpg';
-export const IMG_CATERING = '/src/assets/images/cafe_party_catering_1798040065393.jpg';
+export const IMG_HERO = '/assets/aistudio/Hero_image_b81e217f.png';
+export const IMG_COFFEE = '';
+export const IMG_MILKSHAKE = '/assets/aistudio/milkshakes_953b0e03.png';
+export const IMG_JUICE = '/assets/aistudio/fresh_juice_f08db2a3.png';
+export const IMG_SNACK = '/assets/aistudio/snacks_cba4c4e5.png';
+export const IMG_MOMOS = '/assets/aistudio/momos_08d11725.png';
+export const IMG_CATERING = '/assets/aistudio/Book_for_Events_a1261860.png';
 
 export const IMG_MENU_CARD = '/assets/aistudio/WhatsApp_Image_2026-12-22_at_4.36.56_PM_98d0edb4.jpeg';
 
-export const MENU_SEED_VERSION = 'v2-menucard-2026-12';
+export const MENU_SEED_VERSION = 'v3-no-sample-images-2026-12';
 
 export const DEFAULT_SETTINGS: ShopSettings = {
   shopName: 'Ice & Hot',
@@ -35,9 +36,9 @@ export const DEFAULT_SETTINGS: ShopSettings = {
     'Daily Hygiene Audited',
   ],
   websiteImages: {
-    hero: IMG_SNACK,
+    hero: IMG_HERO,
     snacks: IMG_SNACK,
-    momos: IMG_CATERING,
+    momos: IMG_MOMOS,
     juices: IMG_JUICE,
     milkshakes: IMG_MILKSHAKE,
     coffee: IMG_COFFEE,
@@ -68,7 +69,6 @@ export const SEED_MENU: MenuItem[] = [
     category: 'Snacks & Sandwiches',
     price: 50,
     description: 'Toasted bread layered with spiced masala egg omelet, onions, and green chilies.',
-    image: IMG_SNACK,
     isHot: true,
     isSignature: true,
     isVeg: false,
@@ -90,7 +90,6 @@ export const SEED_MENU: MenuItem[] = [
     category: 'Snacks & Sandwiches',
     price: 45,
     description: 'Classic toasted vegetable sandwich with crisp cucumber, tomato, mint chutney, and spice.',
-    image: IMG_SNACK,
     isHot: true,
     isVeg: true,
     available: true,
@@ -101,7 +100,6 @@ export const SEED_MENU: MenuItem[] = [
     category: 'Snacks & Sandwiches',
     price: 50,
     description: 'Grilled sandwich stuffed with seasoned soft paneer cubes, fresh veggies, and house spread.',
-    image: IMG_SNACK,
     isHot: true,
     isSignature: true,
     isVeg: true,
@@ -321,7 +319,6 @@ export const SEED_MENU: MenuItem[] = [
     category: 'Fresh Juices',
     price: 60,
     description: 'Freshly pressed crisp red apples served chilled.',
-    image: IMG_JUICE,
     isIced: true,
     isVeg: true,
     available: true,
@@ -352,7 +349,6 @@ export const SEED_MENU: MenuItem[] = [
     category: 'Fresh Juices',
     price: 60,
     description: 'Sweet juicy oranges squeezed fresh to order.',
-    image: IMG_JUICE,
     isIced: true,
     isVeg: true,
     available: true,
@@ -414,7 +410,6 @@ export const SEED_MENU: MenuItem[] = [
     category: 'Fresh Juices',
     price: 60,
     description: 'Cool freshly pressed ruby watermelon to beat the heat.',
-    image: IMG_JUICE,
     isIced: true,
     isVeg: true,
     available: true,
@@ -499,7 +494,6 @@ export const SEED_MENU: MenuItem[] = [
     category: 'Milkshakes',
     price: 120,
     description: 'Rich dark chocolate blended thick with chilled milk and cocoa shavings.',
-    image: IMG_MILKSHAKE,
     isIced: true,
     isSignature: true,
     isVeg: true,
@@ -511,7 +505,6 @@ export const SEED_MENU: MenuItem[] = [
     category: 'Milkshakes',
     price: 110,
     description: 'Ripe strawberries spun cold with creamy milk and natural fruit sweetness.',
-    image: IMG_MILKSHAKE,
     isIced: true,
     isVeg: true,
     available: true,

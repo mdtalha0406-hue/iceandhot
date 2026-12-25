@@ -116,6 +116,27 @@ async function clearStore(storeName: StoreName): Promise<void> {
   });
 }
 
+function migrateWebsiteImages(
+  rawImages?: Partial<ShopSettings['websiteImages']>
+): ShopSettings['websiteImages'] {
+  const pick = (key: keyof ShopSettings['websiteImages']): string => {
+    const val = rawImages?.[key];
+    if (typeof val !== 'string') return DEFAULT_SETTINGS.websiteImages[key] ?? '';
+    if (val.startsWith('/src/assets/images/')) return DEFAULT_SETTINGS.websiteImages[key] ?? '';
+    return val;
+  };
+  return {
+    hero: pick('hero'),
+    snacks: pick('snacks'),
+    momos: pick('momos'),
+    juices: pick('juices'),
+    milkshakes: pick('milkshakes'),
+    coffee: pick('coffee'),
+    catering: pick('catering'),
+    menuCard: pick('menuCard'),
+  };
+}
+
 export function loadSettings(): ShopSettings {
   try {
     const raw = localStorage.getItem(SETTINGS_KEY);
@@ -154,18 +175,7 @@ export function loadSettings(): ShopSettings {
         typeof parsed.parcelChargeAmount === 'number'
           ? parsed.parcelChargeAmount
           : DEFAULT_SETTINGS.parcelChargeAmount,
-      websiteImages: {
-        ...DEFAULT_SETTINGS.websiteImages,
-        ...(parsed.websiteImages || {}),
-        momos:
-          typeof parsed.websiteImages?.momos === 'string'
-            ? parsed.websiteImages.momos
-            : DEFAULT_SETTINGS.websiteImages.momos,
-        menuCard:
-          typeof parsed.websiteImages?.menuCard === 'string'
-            ? parsed.websiteImages.menuCard
-            : DEFAULT_SETTINGS.websiteImages.menuCard,
-      },
+      websiteImages: migrateWebsiteImages(parsed.websiteImages),
       certifications: Array.isArray(parsed.certifications)
         ? parsed.certifications
         : DEFAULT_SETTINGS.certifications,
@@ -187,18 +197,7 @@ export function normalizeSettings(raw: Partial<ShopSettings>): ShopSettings {
       typeof raw.parcelChargeAmount === 'number'
         ? raw.parcelChargeAmount
         : DEFAULT_SETTINGS.parcelChargeAmount,
-    websiteImages: {
-      ...DEFAULT_SETTINGS.websiteImages,
-      ...(raw.websiteImages || {}),
-      momos:
-        typeof raw.websiteImages?.momos === 'string'
-          ? raw.websiteImages.momos
-          : DEFAULT_SETTINGS.websiteImages.momos,
-      menuCard:
-        typeof raw.websiteImages?.menuCard === 'string'
-          ? raw.websiteImages.menuCard
-          : DEFAULT_SETTINGS.websiteImages.menuCard,
-    },
+    websiteImages: migrateWebsiteImages(raw.websiteImages),
     certifications: Array.isArray(raw.certifications)
       ? raw.certifications
       : DEFAULT_SETTINGS.certifications,
